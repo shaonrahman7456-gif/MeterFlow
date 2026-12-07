@@ -1,0 +1,13 @@
+target/
+.idea/
+.vscode/
+.env
+*.log
+.DS_Store
+.env
+.env.*
+!.env.example
+target/
+*.log
+.idea/
+.vscode/

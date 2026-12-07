@@ -1,0 +1,13 @@
+# MeterFlow AI Agent Instructions
+- Project: CSE 444 Project 2, MeterFlow usage-based billing engine.
+- Stack required by course: Java 21, Spring Boot 4.x, Maven, PostgreSQL, Docker Compose.
+- Read this file, memory.md and error.md before making changes.
+- Preserve layered architecture: API/controller -> service/domain -> repository.
+- Use BigDecimal for money and quantities; never use floating-point types for money.
+- Enforce idempotency for ingestion and billing. Add tests for duplicate and retry scenarios.
+- Use Bean Validation for all incoming request DTOs and meaningful HTTP errors.
+- Keep secrets in environment variables; never commit .env or credentials.
+- Add/update tests and documentation with every feature.
+- Explain design pattern use and tie it to a requirement; avoid pattern use without justification.
+- Do not claim a quality attribute passes without a reproducible test and recorded output.
+- After each task, update memory.md and record newly discovered issues in error.md.
