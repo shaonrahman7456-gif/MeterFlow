@@ -1,7 +1,35 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MeterFlow Dashboard</title><link rel="stylesheet" href="/style.css"></head><body>
-<header><div><h1>MeterFlow</h1><p>Usage-based billing control centre</p></div><span class="pill">CSE 444 · Project 2</span></header>
-<main><section class="stats"><article><small>Customers</small><strong id="customers">—</strong></article><article><small>Pricing plans</small><strong id="plans">—</strong></article><article><small>Usage events</small><strong id="events">—</strong></article><article><small>Invoices</small><strong id="invoices">—</strong></article></section>
-<section class="panel"><h2>Getting started</h2><p>Use the API documentation to create customers, plans, subscriptions, submit usage and generate invoices.</p><a class="button" href="/swagger-ui.html">Open API documentation ↗</a></section>
-<section class="panel"><h2>How billing works</h2><ol><li>Create a customer.</li><li>Create a pricing plan (for example, API calls at BDT 0.50 each, first 100 free).</li><li>Subscribe the customer to the plan.</li><li>Submit usage events with unique idempotency keys.</li><li>Generate an invoice for a billing period.</li></ol></section>
-<footer>MeterFlow · Spring Boot · PostgreSQL</footer></main><script src="/app.js"></script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MeterFlow | Billing Control Centre</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+  <div class="brand"><span class="brand-icon">M</span><div><b>MeterFlow</b><small>Billing Control Centre</small></div></div>
+  <div class="nav-label">OVERVIEW</div>
+  <button class="nav active" data-page="dashboard">▦ Dashboard</button>
+  <div class="nav-label">CUSTOMER MANAGEMENT</div>
+  <button class="nav" data-page="customers">♙ Customers</button>
+  <button class="nav" data-page="plans">▤ Pricing Plans</button>
+  <button class="nav" data-page="subscriptions">⟳ Subscriptions</button>
+  <div class="nav-label">BILLING & USAGE</div>
+  <button class="nav" data-page="usage">◉ Usage Events</button>
+  <button class="nav" data-page="invoices">▣ Invoices</button>
+  <div class="nav-label">SYSTEM</div>
+  <button class="nav" data-page="documentation">⌘ API Documentation</button>
+  <div class="sidebar-bottom"><span class="online-dot"></span> System Online<small>MeterFlow · Version 1.0</small></div>
+</aside>
+<main class="main">
+  <header class="topbar"><div><span class="muted">Workspace /</span> <b id="page-name">Dashboard</b></div><div class="top-right"><span class="status"><i></i> System Online</span><span class="avatar">A</span><b>Admin</b></div></header>
+  <section id="app" class="content"><div class="loading">Loading MeterFlow...</div></section>
+  <footer>MeterFlow · Usage-based billing control centre<br><strong>Designed &amp; Developed by shaon-1527</strong><br><small>© 2026 MeterFlow. All rights reserved.</small></footer>
+</main>
+</div>
+<div id="toast" class="toast"></div>
+<script src="/app.js"></script>
+</body>
+</html>
