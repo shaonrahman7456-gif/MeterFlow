@@ -1,14 +1,16 @@
 package com.meterflow.api;
 import com.meterflow.domain.*; import com.meterflow.repo.*; import com.meterflow.service.BillingService;
+import com.meterflow.service.InvoicePdfService;
 import jakarta.validation.Valid; import jakarta.validation.constraints.*;
 import org.springframework.http.*; import org.springframework.web.bind.annotation.*;
-import java.math.BigDecimal; import java.time.Instant; import java.util.*;
+import java.math.BigDecimal; import java.time.Instant;
+import java.time.YearMonth; import java.util.*;
 @RestController @RequestMapping("/api")
 public class ApiController {
  private final CustomerRepository customers; private final UsageEventRepository events; private final PricingPlanRepository plans;
- private final SubscriptionRepository subscriptions; private final InvoiceRepository invoices; private final BillingService billing;
- public ApiController(CustomerRepository c,UsageEventRepository e,PricingPlanRepository p,SubscriptionRepository s,InvoiceRepository i,BillingService b){
-  customers=c;events=e;plans=p;subscriptions=s;invoices=i;billing=b;
+ private final SubscriptionRepository subscriptions; private final InvoiceRepository invoices; private final BillingService billing; private final InvoicePdfService invoicePdfService;
+ public ApiController(CustomerRepository c,UsageEventRepository e,PricingPlanRepository p,SubscriptionRepository s,InvoiceRepository i,BillingService b,InvoicePdfService pdf){
+  customers=c;events=e;plans=p;subscriptions=s;invoices=i;billing=b; invoicePdfService=pdf;
  }
  public record CustomerRequest(@NotBlank String name,@Email @NotBlank String email){}
  public record PlanRequest(@NotBlank String name,@NotBlank String metric,@NotNull @DecimalMin("0.0") BigDecimal unitPrice,
@@ -42,4 +44,119 @@ public class ApiController {
  @GetMapping("/dashboard") public Map<String,Object> dashboard(){
   return Map.of("customers",customers.count(),"plans",plans.count(),"usageEvents",events.count(),"invoices",invoices.count());
  }
+
+ @GetMapping("/analytics/revenue")
+ public Map<String,Object> revenueAnalytics() {
+
+  List<Invoice> allInvoices = invoices.findAll();
+  List<Customer> allCustomers = customers.findAll();
+
+  Map<Long,String> customerNames = new HashMap<>();
+  for(Customer c : allCustomers) {
+   customerNames.put(c.getId(), c.getName());
+  }
+
+  Map<String,BigDecimal> currencyTotals = new TreeMap<>();
+  Map<String,Integer> currencyCounts = new TreeMap<>();
+  Map<String,BigDecimal> monthlyTotals = new TreeMap<>();
+  Map<String,BigDecimal> customerTotals = new TreeMap<>();
+
+  for(Invoice inv : allInvoices) {
+
+   String currency = inv.getCurrency();
+   BigDecimal total = inv.getTotal();
+
+   currencyTotals.merge(currency,total,BigDecimal::add);
+   currencyCounts.merge(currency,1,Integer::sum);
+
+   String month = inv.getPeriodKey();
+   monthlyTotals.merge(month + "|" + currency,total,BigDecimal::add);
+
+   String customer = customerNames.getOrDefault(
+    inv.getCustomerId(),"Unknown Customer"
+   );
+
+   customerTotals.merge(
+    customer + "|" + currency,total,BigDecimal::add
+   );
+  }
+
+  List<Map<String,Object>> currencies = new ArrayList<>();
+
+  for(String currency : currencyTotals.keySet()) {
+   int count = currencyCounts.get(currency);
+   BigDecimal total = currencyTotals.get(currency);
+
+   currencies.add(Map.of(
+    "currency",currency,
+    "totalRevenue",total,
+    "invoiceCount",count,
+    "averageInvoice",total.divide(
+     BigDecimal.valueOf(count),2,java.math.RoundingMode.HALF_UP
+    )
+   ));
+  }
+
+  List<Map<String,Object>> monthly = new ArrayList<>();
+
+  for(int i=11;i>=0;i--) {
+   String period = YearMonth.now().minusMonths(i).toString();
+
+   for(String currency : currencyTotals.keySet()) {
+    monthly.add(Map.of(
+     "period",period,
+     "currency",currency,
+     "revenue",monthlyTotals.getOrDefault(
+      period + "|" + currency,BigDecimal.ZERO
+     )
+    ));
+   }
+  }
+
+  List<Map<String,Object>> customerRevenue = new ArrayList<>();
+
+  for(Map.Entry<String,BigDecimal> entry : customerTotals.entrySet()) {
+   String[] parts = entry.getKey().split("\\|",2);
+
+   customerRevenue.add(Map.of(
+    "customer",parts[0],
+    "currency",parts[1],
+    "revenue",entry.getValue()
+   ));
+  }
+
+  customerRevenue.sort((a,b) ->
+   ((BigDecimal)b.get("revenue")).compareTo(
+    (BigDecimal)a.get("revenue")
+   )
+  );
+
+  return Map.of(
+   "totalInvoices",allInvoices.size(),
+   "currencies",currencies,
+   "monthlyRevenue",monthly,
+   "customerRevenue",customerRevenue
+  );
+ }
+
+ @GetMapping(value="/invoices/{id}/pdf", produces=MediaType.APPLICATION_PDF_VALUE)
+ public ResponseEntity<byte[]> downloadInvoicePdf(@PathVariable Long id) {
+
+  Invoice invoice = invoices.findById(id)
+   .orElseThrow(() -> new IllegalArgumentException("Invoice not found"));
+
+  Customer customer = customers.findById(invoice.getCustomerId())
+   .orElseThrow(() -> new IllegalArgumentException("Customer not found"));
+
+  byte[] pdf = invoicePdfService.generate(invoice, customer);
+
+  return ResponseEntity.ok()
+   .contentType(MediaType.APPLICATION_PDF)
+   .header(HttpHeaders.CONTENT_DISPOSITION,
+    ContentDisposition.attachment()
+     .filename("MeterFlow-Invoice-" + id + ".pdf")
+     .build().toString())
+   .body(pdf);
+ }
 }
+

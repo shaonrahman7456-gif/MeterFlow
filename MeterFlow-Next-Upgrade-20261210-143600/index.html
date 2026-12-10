@@ -1,0 +1,45 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MeterFlow | Billing Control Centre</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+  <div class="brand"><span class="brand-icon">M</span><div><b>MeterFlow</b><small>Billing Control Centre</small></div></div>
+  <div class="nav-label">OVERVIEW</div>
+  <button class="nav active" data-page="dashboard"><i data-lucide="layout-dashboard"></i> Dashboard</button>
+  <div class="nav-label">CUSTOMER MANAGEMENT</div>
+  <button class="nav" data-page="customers"><i data-lucide="users"></i> Customers</button>
+  <button class="nav" data-page="plans"><i data-lucide="tags"></i> Pricing Plans</button>
+  <button class="nav" data-page="subscriptions"><i data-lucide="repeat"></i> Subscriptions</button>
+  <div class="nav-label">BILLING & USAGE</div>
+  <button class="nav" data-page="usage"><i data-lucide="activity"></i> Usage Events</button>
+  <button class="nav" data-page="invoices"><i data-lucide="receipt-text"></i> Invoices</button>
+  <div class="nav-label">INSIGHTS</div>
+  <button class="nav" data-page="analytics"><i data-lucide="chart-no-axes-combined"></i> Analytics</button>
+
+  <div class="nav-label">SYSTEM</div>
+  <button class="nav" data-page="notifications"><i data-lucide="bell"></i> Notifications</button>
+  <button class="nav" data-page="settings"><i data-lucide="settings"></i> Settings</button>
+  <button class="nav" data-page="documentation"><i data-lucide="code-2"></i> API Documentation</button>
+  <div class="sidebar-bottom"><span class="online-dot"></span> System Online<small>MeterFlow &middot; Version 1.0</small></div>
+</aside>
+<main class="main">
+  <header class="topbar"><div><span class="muted">Workspace /</span> <b id="page-name">Dashboard</b></div><div class="top-right"><span class="status"><i></i> System Online</span><span class="avatar">A</span><b>Admin</b></div></header>
+  <section id="app" class="content"><div class="loading">Loading MeterFlow...</div></section>
+  <footer>MeterFlow &middot; Usage-based billing control centre<br><strong>Designed &amp; Developed by shaon-1527</strong><br><small>&copy; 2026 MeterFlow. All rights reserved.</small></footer>
+</main>
+</div>
+<div id="toast" class="toast"></div>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
+</body>
+</html>
+
+
+
